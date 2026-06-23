@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CardiovascularMonitoring Hardware</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="medical-bg">
+      <div class="bg-wave"></div>
+      <span class="particle p1"></span>
+      <span class="particle p2"></span>
+      <span class="particle p3"></span>
+    </div>
+
+    <nav>
+      <strong>&hearts; CardiovascularMonitoring</strong>
+      <div class="navlinks">
+        <button class="active" data-page="home">Home</button>
+        <button data-page="patient">Patient Info</button>
+        <button data-page="monitor">Start Monitoring</button>
+        <button data-page="electrodes">Electrodes</button>
+        <button id="clearSession">Clear Session</button>
+      </div>
+    </nav>
+
+    <main>
+      <section id="home" class="page hero active">
+        <div class="hero-copy">
+          <p class="eyebrow">ESP8266 NodeMCU WiFi ECG monitor</p>
+          <h1>CardiovascularMonitoring</h1>
+          <p>
+            A hardware-only cardiovascular monitoring website for ESP8266 NodeMCU V3 and AD8232.
+            Enter the NodeMCU IP address, connect over WiFi, and view ECG signals in real time.
+          </p>
+          <div class="hero-actions">
+            <button class="primary link-button" data-page="patient">Enter Patient Info</button>
+            <button class="secondary link-button" data-page="monitor">Connect Device</button>
+          </div>
+          <div class="pulse-line"></div>
+        </div>
+        <div class="heart-stage">
+          <div class="heart-image-shell">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/1/1b/Heart_anterior_exterior_view.png"
+              alt="Real human heart anterior anatomy"
+            />
+            <span>Heart image: Wikimedia Commons, CC BY 2.5</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="patient" class="page panel patient-panel">
+        <h2>Patient Information</h2>
+        <form id="patientForm" class="patient-grid">
+          <label><span>Full Name</span><input name="fullName" required /></label>
+          <label><span>Age</span><input name="age" type="number" min="1" max="120" required /></label>
+          <label><span>Gender</span><select name="gender" required><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></label>
+          <label><span>Height (cm)</span><input name="height" type="number" required /></label>
+          <label><span>Weight (kg)</span><input name="weight" type="number" required /></label>
+          <label><span>Blood Group</span><select name="bloodGroup" required><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
+          <div class="actions">
+            <button class="primary" type="submit">Save Patient</button>
+            <button class="secondary" type="button" data-page="monitor">Go To Monitoring</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="monitor" class="page monitor-page">
+        <div class="panel connect-panel">
+          <h2>Connect NodeMCU ESP8266</h2>
+          <div class="setup-note">
+            <strong>Use Arduino code:</strong>
+            <span>CardiovascularMonitoring_ESP8266_NodeMCU_AD8232_WiFi.ino</span>
+            <strong>Wiring:</strong>
+            <span>AD8232 OUTPUT to A0, LO+ to D5, LO- to D6, 3.3V to 3V, GND to G.</span>
+          </div>
+          <div class="connect-row">
+            <label>
+              <span>NodeMCU IP Address</span>
+              <input id="espIp" placeholder="Example: 192.168.1.25" />
+            </label>
+            <button id="connectBtn" class="primary">Connect Device</button>
+            <button id="disconnectBtn" class="secondary">Disconnect</button>
+          </div>
+          <p class="hint">
+            WebSocket address used by the app: <code id="wsPreview">ws://NODEMCU_IP:81</code>
+          </p>
+        </div>
+
+        <section class="dashboard">
+          <article class="card">
+            <span>Status</span>
+            <strong id="statusText">Device not connected</strong>
+          </article>
+          <article class="card">
+            <span>BPM (10 sec x 6)</span>
+            <strong id="bpmText">--</strong>
+          </article>
+          <article class="card">
+            <span>Signal Quality</span>
+            <strong id="qualityText">waiting</strong>
+          </article>
+          <article class="card">
+            <span>Patient</span>
+            <strong id="patientName">Not saved</strong>
+          </article>
+        </section>
+
+        <section id="warning" class="warning">
+          Please connect NodeMCU ESP8266 and AD8232 device. ECG graph will appear only after connection.
+        </section>
+
+        <section id="graphPanel" class="graph-panel hidden">
+          <div class="graph-toolbar">
+            <span class="heartbeat-dot"></span>
+            <strong>Live ECG Waveform - Serial Plotter Style</strong>
+            <button id="resetGraph">Reset Graph</button>
+          </div>
+          <canvas id="ecgCanvas"></canvas>
+        </section>
+      </section>
+
+      <section id="electrodes" class="page panel">
+        <h2>3-Electrode Placement</h2>
+        <div class="electrode-tab-layout">
+          <div class="body-diagram" aria-label="Three electrode body placement image">
+            <div class="head"></div>
+            <div class="torso">
+              <button class="electrode-node ra active" data-electrode="ra">RA</button>
+              <button class="electrode-node la" data-electrode="la">LA</button>
+              <button class="electrode-node rl" data-electrode="rl">RL</button>
+            </div>
+          </div>
+
+          <div class="electrode-content">
+            <div class="electrode-tabs">
+              <button class="active" data-electrode="ra">RA</button>
+              <button data-electrode="la">LA</button>
+              <button data-electrode="rl">RL</button>
+            </div>
+
+            <article class="electrode-panel active" id="tab-ra">
+              <h3>RA Electrode</h3>
+              <p>Place the RA electrode on the right upper chest, just below the collarbone.</p>
+              <p>Clean the skin first, let it dry, then press the electrode firmly so it does not move.</p>
+            </article>
+
+            <article class="electrode-panel" id="tab-la">
+              <h3>LA Electrode</h3>
+              <p>Place the LA electrode on the left upper chest, just below the collarbone.</p>
+              <p>Keep it at nearly the same height as RA for a cleaner ECG signal.</p>
+            </article>
+
+            <article class="electrode-panel" id="tab-rl">
+              <h3>RL Electrode</h3>
+              <p>Place the RL electrode on the lower right abdomen or right hip area.</p>
+              <p>This is the reference electrode. Keep the wire relaxed and avoid loose contact.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
